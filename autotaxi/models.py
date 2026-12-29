@@ -9,7 +9,7 @@ from enum import Enum #crear una lista cerrada de opciones (los estados)
 position = tuple[int, int] #fila, columna
 
 #Los estados
-#Define los únicos tres estados que puede tener una solicitud
+#Define los únicos cuatro estados que puede tener una solicitud
 #Al ser Enum nadie puede inventarse un estado, es una lista cerrada.
 #Si intentan escribir otro estado Python da error.
 class RequestStatus(Enum):

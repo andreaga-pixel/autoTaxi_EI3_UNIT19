@@ -1,10 +1,11 @@
 #GESTOR INTEGRADO DE AutoTaxi
 
 ##Une todas las piezas para procesar un lote completo de solicitudes:
-#   1. Ordenar el lote pendiente con MI algoritmo (inserción).
+
+#   1. Ordenar el lote pendiente con Mi algoritmo (inserción).
 #   2. Sacar la siguiente solicitud de la cola (FIFO sobre el lote ya ordenado).
 #   3. Validar origen y destino contra el mapa y buscar la ruta.
-#   4. Guardar el resultado en la solicitud: HANDLED, UNRESOLVED o INVALID.
+#   4. Guardar el resultado de la solicitud: HANDLED, UNRESOLVED oINVALID.
 #   5. Seguir con la siguiente, aunque una falle, hasta vaciar la cola.
 
 from .errors import InvalidPositionError
@@ -21,6 +22,7 @@ def atender(request: Request, mapa: list[list[int]]) -> int:
         ruta, explorados = buscar_ruta(mapa, request.pickup, request.destination)  #(1)
     except InvalidPositionError as error:                                          #(2)
         request.status = RequestStatus.INVALID
+        request.handled_at = None                                                  #NUEVO
         request.result_note = str(error)
         return 0
     if ruta:                                                                       #(3)
@@ -29,20 +31,25 @@ def atender(request: Request, mapa: list[list[int]]) -> int:
         request.route_length = len(ruta) - 1
     else:                                                                          #(4)
         request.status = RequestStatus.UNRESOLVED
+        request.handled_at = None                                                  #NUEVO
         request.result_note = "No existe ninguna ruta entre el origen y el destino"
     return explorados
 
 ##----------------------------------------------------
 ##              EXPLICACIÓN LÓGICA
 ##------------------------------------------------------
-#Recibe una solicitud ya sacada de la cola y el mapa. Devuelve los nodos explorados.
-#   1. Busca la ruta. buscar_ruta valida antes el origen y el destino.
+# Recibe una solicitud ya sacada de la cola y el mapa. 
+# Devuelve los nodos explorados.
+#   1. Busca la ruta. buscar_ruta -> valida antes el origen y el destino.
 #   2. Si el origen o el destino están fuera del mapa o en una pared, buscar_ruta
 #      lanza InvalidPositionError. Se CAPTURA aquí: la solicitud queda INVALID con
 #      el motivo y el programa NO se detiene.
 #   3. Si hay ruta: HANDLED, y se guarda la ruta y su longitud (casillas - 1).
 #   4. Si la ruta está vacía: se exploró todo lo alcanzable y no hay camino,
 #      así que queda UNRESOLVED (no_resuelta) con el motivo.
+
+#   dequeue apunta la hora al sacar la solicitud de la cola. Si después resulta
+#   INVALID o UNRESOLVED, la hora se borra (None), porque no se ha atendido.
 
 ##---------------------------------------------------------------------
 
