@@ -1,32 +1,48 @@
-# AutoTaxi – Gestor de solicitudes (Unit 19 · Entrega 2)
+# AutoTaxi – Gestor de solicitudes y rutas
 
-Primera versión ejecutable del sistema de despacho de **AutoTaxi**.
-Registra, guarda, consulta y extrae solicitudes de taxi en orden de llegada (FIFO).
+Sistema que registra solicitudes de taxi, las ordena por prioridad y busca
+la ruta más corta de cada una en un mapa.
 
 **Autora:** Andrea Gutiérrez Arcas
 **Asignatura:** Unit 19 – Data Structures and Algorithms
 
 ## Cómo funciona
 
-El gestor (`RequestQueue`) usa dos estructuras de Python:
+1. **Registro:** se comprueban los datos y la solicitud entra en la cola.
+2. **Ordenación:** el lote se ordena por prioridad (el número más bajo va
+   primero). Si hay empate, va antes la que llegó antes.
+3. **Búsqueda:** se saca cada solicitud y se busca su ruta más corta con BFS.
+4. **Resultado:** la solicitud guarda su estado final.
 
-| Estructura | Para qué sirve |
+| Estado | Significado |
 |---|---|
-| **Diccionario** (`dict`) | Guarda **todas** las solicitudes registradas por su ID, también las ya atendidas. Permite consultar por ID y evita IDs repetidos. |
-| **Deque** (`collections.deque`) | Guarda las solicitudes **pendientes** en orden de llegada. Se añade por el final y se extrae por el principio (FIFO). |
+| PENDING | Está en la cola, esperando |
+| HANDLED | Tiene ruta y se ha atendido |
+| UNRESOLVED | Se buscó, pero no existe ninguna ruta |
+| INVALID | El origen o el destino está fuera del mapa o sobre un obstáculo |
 
-Cada solicitud recibe un **número de llegada** (1, 2, 3…) que deja claro el orden FIFO.
-Al extraerla, pasa a estado **HANDLED** y se guarda la hora de atención, sin borrarla del registro.
+Si una solicitud falla, el programa sigue con la siguiente.
 
-## Operaciones
+## Estructuras y algoritmos
 
-| Operación del enunciado | Método | Coste |
+| Pieza | Para qué sirve |
+|---|---|
+| Diccionario (`dict`) | Guarda todas las solicitudes y evita IDs repetidos |
+| Cola (`deque`) | Entrega las solicitudes pendientes una a una |
+| Inserción | Ordena el lote por prioridad y llegada |
+| BFS | Encuentra una ruta con el menor número de movimientos |
+
+## Operaciones de la cola
+
+| Método | Qué hace | Coste |
 |---|---|---|
-| registrar | `enqueue(datos)` | O(1) esperado |
-| consultar | `find(id)` | O(1) esperado |
-| listar_pendientes | `list_pending()` | O(n) |
-| extraer_siguiente | `dequeue()` | O(1) |
-| esta_vacio | `is_empty()` | O(1) |
+| `enqueue(datos)` | Registra una solicitud | O(1) esperado |
+| `find(id)` | Busca una solicitud por su ID | O(1) esperado |
+| `list_pending()` | Lista las pendientes | O(n) |
+| `list_all()` | Lista todas las registradas | O(n) |
+| `reorder_pending(lote)` | Acepta el lote ya ordenado | O(n) |
+| `dequeue()` | Saca la siguiente | O(1) |
+| `is_empty()` | Dice si quedan pendientes | O(1) |
 
 ## Estructura del proyecto
 
@@ -36,29 +52,50 @@ autoTaxi_EI2_UNIT19/
 │   ├── models.py          Ficha de la solicitud y sus estados
 │   ├── errors.py          Errores del sistema
 │   ├── validation.py      Comprobaciones de los datos
-│   └── request_queue.py   Gestor de solicitudes (dict + deque)
-├── demo.py                Demostración: 5 registros, 1 consulta y 3 extracciones
-├── pruebas.py             Pruebas de los 6 casos del enunciado
+│   ├── request_queue.py   Cola y registro de solicitudes
+│   ├── ordenacion.py      Ordenación por inserción
+│   ├── mapa.py            Carga y consulta de mapas
+│   ├── busqueda.py        Búsqueda de rutas (BFS)
+│   ├── gestor.py          Une todo y procesa el lote
+│   ├── mapas/             Los 10 mapas del profesor (CSV)
+│   └── original/          Código original del profesor
+├── demo.py                Demostración de la cola
+├── demo_ei3.py            Demostración del sistema completo
+├── pruebas.py             8 pruebas de la cola
+├── prueba_ordenacion.py   6 pruebas de la ordenación
+├── pruebas_ei3.py         16 pruebas del sistema completo
+├── prueba_rapida.py       Los 5 casos del código original, con mi búsqueda
+├── medicion.py            Mediciones de tiempo y memoria
 └── README.md
 ```
 
 ## Cómo ejecutarlo
 
-Requisitos: **Python 3.10 o superior**. No necesita instalar ninguna librería.
+Requisitos: **Python 3.10 o superior**. No hace falta instalar nada.
 
 Desde la carpeta del proyecto:
 
 ```
-python demo.py
+python demo_ei3.py
 ```
+
+Para repetir las pruebas:
 
 ```
 python pruebas.py
+python prueba_ordenacion.py
+python pruebas_ei3.py
 ```
 
-## Uso de herramientas de IA
+Para repetir las mediciones:
 
-Este proyecto se ha desarrollado con la ayuda de GitHub Copilot como apoyo
-para escribir el código de manera más efectiva y Claude para entender conceptos que me han permitido detallar la lógica y funcionamiento del programa, funciones de Python y proponer la estructura del código cuando no me estaba funcionando el que inicialmente se me ocurria a mi.
+```
+python medicion.py
+```
 
-Las decisiones de diseño, las pruebas y su documentación se explican en el informe de la entrega.
+## Origen del código
+
+- La búsqueda parte del código del profesor Farian Rodriguez, que se
+  conserva en `autotaxi/original/main.py`.
+- El desarrollo ha contado con apoyo de herramientas de IA. La declaración
+  completa está en el informe.
