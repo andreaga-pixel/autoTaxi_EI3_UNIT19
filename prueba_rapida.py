@@ -1,3 +1,18 @@
+#PRUEBA RÁPIDA DE LA BÚSQUEDA DE RUTAS
+
+##Repite con MI búsqueda (buscar_ruta) los cinco casos con los que probé
+#el algoritmo original del profesor (autotaxi/original/main.py):
+#   1. Ruta normal          -> encuentra la ruta completa y en orden
+#   2. Sin ruta             -> lo indica y termina (antes: bucle infinito)
+#   3. Origen = destino     -> longitud 0 (antes: ida y vuelta de 2)
+#   4. Fuera del mapa       -> lo indica (antes: el programa se rompía)
+#   5. Destino en una pared -> lo indica (antes: bucle infinito)
+#Sirve para comparar el antes y el después.
+#Las pruebas completas del sistema están en pruebas_ei3.py.
+
+
+
+
 from autotaxi.mapa import cargar_mapa
 from autotaxi.busqueda import buscar_ruta
 from autotaxi.errors import InvalidPositionError
